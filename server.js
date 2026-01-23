@@ -1,31 +1,47 @@
 const express = require("express");
-const cors = require("cors");
-
+const fs = require("fs");
 const app = express();
-app.use(cors());
+
 app.use(express.json());
 
-// store logs in memory (for now)
-let logs = [];
+const LOG_FILE = "logs.json";
 
-// receive data from app
+// Create logs file if not exists
+if (!fs.existsSync(LOG_FILE)) {
+  fs.writeFileSync(LOG_FILE, JSON.stringify([]));
+}
+
+// Receive logs from Flutter
 app.post("/log", (req, res) => {
   const text = req.body.text;
-  const time = new Date().toISOString();
 
-  logs.push({ text, time });
+  if (!text) {
+    return res.status(400).json({ error: "No text received" });
+  }
 
   console.log("RECEIVED FROM APP:", text);
+
+  const logs = JSON.parse(fs.readFileSync(LOG_FILE));
+  logs.push({ text, time: new Date().toISOString() });
+
+  fs.writeFileSync(LOG_FILE, JSON.stringify(logs, null, 2));
+
   res.json({ success: true });
 });
 
-// view logs
+// Show logs in browser
 app.get("/logs", (req, res) => {
+  const logs = JSON.parse(fs.readFileSync(LOG_FILE));
   res.json(logs);
 });
 
-// 🔴 VERY IMPORTANT FOR RENDER
+// Root test page
+app.get("/", (req, res) => {
+  res.send("Log Server is Running ✅");
+});
+
+// Render dynamic port
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, "0.0.0.0", () => {
+app.listen(PORT, () => {
   console.log("Server running on port", PORT);
 });
