@@ -1,36 +1,42 @@
 const express = require("express");
+const fs = require("fs");
 const app = express();
 
 app.use(express.json());
 
-// TEST ROUTE
+// Home
 app.get("/", (req, res) => {
   res.send("Log Server is Running ✅");
 });
 
-// POST LOG
+// Receive logs
 app.post("/log", (req, res) => {
-  console.log("BODY:", req.body);
-
   const { text } = req.body;
 
   if (!text) {
-    return res.status(400).json({ error: "Text missing" });
+    return res.status(400).json({ error: "No text received" });
   }
 
-  res.json({
-    success: true,
-    received: text,
-  });
+  const logLine = `[${new Date().toISOString()}] ${text}\n`;
+
+  fs.appendFileSync("logs.txt", logLine);
+
+  console.log("LOG RECEIVED:", text);
+  res.json({ status: "Log saved" });
 });
 
-// VIEW LOGS (TEMP TEST)
+// View logs
 app.get("/logs", (req, res) => {
-  res.json({ status: "Logs endpoint working" });
+  if (!fs.existsSync("logs.txt")) {
+    return res.json([]);
+  }
+
+  const logs = fs.readFileSync("logs.txt", "utf8");
+  res.type("text/plain").send(logs);
 });
 
-// RENDER REQUIRED
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log("Server running on port", PORT);
+  console.log(`Server running on port ${PORT}`);
 });
+
