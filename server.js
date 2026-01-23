@@ -3,24 +3,41 @@ const app = express();
 
 app.use(express.json());
 
-let logs = [];
+const logs = [];
 
-app.post("/log", (req, res) => {
-  const text = req.body.text;
-
-  logs.push({
-    text,
-    time: new Date().toISOString(),
-  });
-
-  console.log("RECEIVED FROM APP:", text);
-  res.json({ status: "ok" });
+/* HOME */
+app.get("/", (req, res) => {
+  res.send("Log Server is Running ✅");
 });
 
+/* RECEIVE LOG */
+app.post("/log", (req, res) => {
+  const { text } = req.body;
+
+  if (!text) {
+    return res.status(400).json({ error: "No text provided" });
+  }
+
+  const entry = {
+    text,
+    time: new Date().toISOString(),
+  };
+
+  logs.push(entry);
+  console.log("📩 LOG:", entry);
+
+  res.json({ success: true });
+});
+
+/* VIEW LOGS */
 app.get("/logs", (req, res) => {
   res.json(logs);
 });
 
-app.listen(3000, () => {
-  console.log("Server running at http://localhost:3000");
+/* IMPORTANT FOR RENDER */
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
+
+
