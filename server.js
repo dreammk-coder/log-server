@@ -1,42 +1,40 @@
 const express = require("express");
-const fs = require("fs");
 const app = express();
 
 app.use(express.json());
 
-// Home
+let logs = [];
+
+// Home route
 app.get("/", (req, res) => {
   res.send("Log Server is Running ✅");
 });
 
-// Receive logs
+// RECEIVE logs from Flutter
 app.post("/log", (req, res) => {
   const { text } = req.body;
 
   if (!text) {
-    return res.status(400).json({ error: "No text received" });
+    return res.status(400).json({ error: "No text provided" });
   }
 
-  const logLine = `[${new Date().toISOString()}] ${text}\n`;
+  const entry = {
+    text,
+    time: new Date().toISOString(),
+  };
 
-  fs.appendFileSync("logs.txt", logLine);
+  logs.push(entry);
+  console.log("📩 LOG RECEIVED:", entry);
 
-  console.log("LOG RECEIVED:", text);
-  res.json({ status: "Log saved" });
+  res.json({ success: true });
 });
 
-// View logs
+// VIEW logs in browser
 app.get("/logs", (req, res) => {
-  if (!fs.existsSync("logs.txt")) {
-    return res.json([]);
-  }
-
-  const logs = fs.readFileSync("logs.txt", "utf8");
-  res.type("text/plain").send(logs);
+  res.json(logs);
 });
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
-
