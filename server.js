@@ -3,41 +3,34 @@ const app = express();
 
 app.use(express.json());
 
-const logs = [];
-
-/* HOME */
+// TEST ROUTE
 app.get("/", (req, res) => {
   res.send("Log Server is Running ✅");
 });
 
-/* RECEIVE LOG */
+// POST LOG
 app.post("/log", (req, res) => {
+  console.log("BODY:", req.body);
+
   const { text } = req.body;
 
   if (!text) {
-    return res.status(400).json({ error: "No text provided" });
+    return res.status(400).json({ error: "Text missing" });
   }
 
-  const entry = {
-    text,
-    time: new Date().toISOString(),
-  };
-
-  logs.push(entry);
-  console.log("📩 LOG:", entry);
-
-  res.json({ success: true });
+  res.json({
+    success: true,
+    received: text,
+  });
 });
 
-/* VIEW LOGS */
+// VIEW LOGS (TEMP TEST)
 app.get("/logs", (req, res) => {
-  res.json(logs);
+  res.json({ status: "Logs endpoint working" });
 });
 
-/* IMPORTANT FOR RENDER */
+// RENDER REQUIRED
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log("Server running on port", PORT);
 });
-
-
